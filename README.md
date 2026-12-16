@@ -25,3 +25,7 @@ Open **Math** to plot up to six functions, inspect a function at an x-value, and
 Ask for a small sprite, for example “Draw a sprite of a red mushroom.” Don runs the MIT-licensed [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) model on your device and offers a 16×16 PNG. It downloads the sprite model (about 17.6 MB) only when needed. This feature is for pixel sprites, not photorealistic images, animations, or editing uploads. The staged sprite assets include the upstream license and notice.
 
 Common text edits such as proofreading simple typos, word counts, and bullet conversion work without inference. Short prompts use a smaller generation budget; writing on unfamiliar topics can still be uneven.
+
+## Mike mode
+
+Select **Mike** in the header for a separate coding conversation and a formal tone. Mike checks pasted JavaScript syntax locally without running it, validates and formats JSON, and displays fenced code with a copy button. Coding explanations and drafts use the same on-device text model selected for the conversation; this mode does not install a separate coding model or access a repository.

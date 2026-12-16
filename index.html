@@ -8,8 +8,8 @@
 <title>Don AI</title>
 <link rel="icon" type="image/png" href="./don-portrait.png">
 <link rel="apple-touch-icon" href="./don-portrait.png">
-<link rel="stylesheet" href="./ui-v14.css">
-<script type="module" src="./chat-v15.mjs"></script>
+<link rel="stylesheet" href="./ui-v16.css">
+<script type="module" src="./chat-v16.mjs"></script>
 </head>
 <body>
 <header>
@@ -19,9 +19,9 @@
       <span>New</span><span class="sr"> chat</span>
     </button>
     <details class="contact">
-      <summary aria-label="Don, chat information">
-        <span class="avatar" aria-hidden="true"><img src="./don-portrait.png" alt="" width="192" height="192"></span>
-        <span class="contact-name">Don <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></span>
+      <summary id="persona-card" aria-label="Don, chat information">
+        <span class="avatar" aria-hidden="true"><img id="persona-avatar" class="chat-persona-avatar" src="./don-portrait.png" alt="" width="192" height="192"></span>
+        <span class="contact-name"><span id="persona-name">Don</span> <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></span>
       </summary>
       <div class="contact-card">
         <strong id="device">On-device chat</strong>
@@ -30,14 +30,14 @@
         <p>Your messages and files are processed on this device. Attach files under 20 MB each.</p>
       </div>
     </details>
-    <button id="math-open" type="button" aria-haspopup="dialog">Math</button>
+    <div class="top-actions"><button id="math-open" type="button" aria-haspopup="dialog">Math</button><a id="persona-switch" class="persona-toggle" href="?mode=mike">Mike</a></div>
   </div>
 </header>
 <main id="conversation">
   <section id="welcome" aria-label="Start a chat">
     <p class="date-label">New Conversation</p>
-    <div class="intro entry answer"><strong>Don</strong><p>Hey, I’m Don. Got a question or something you’re working on? Send it over.</p></div>
-    <div class="examples"><button type="button" data-example="2x + 3 = 11">Try math</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Try writing</button><button type="button" data-example="Draw a sprite of a red mushroom">Try a sprite</button></div>
+    <div class="intro entry answer"><strong id="intro-name">Don</strong><p id="intro-greeting">Hey, I’m Don. Got a question or something you’re working on? Send it over.</p></div>
+    <div class="examples" id="persona-examples"><button type="button" data-example="2x + 3 = 11">Try math</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Try writing</button><button type="button" data-example="Draw a sprite of a red mushroom">Try a sprite</button></div>
   </section>
   <p id="thread-date" class="date-label" hidden></p>
   <section id="chat" role="log" aria-label="Conversation" aria-live="polite"></section>

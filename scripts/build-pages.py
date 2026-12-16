@@ -73,6 +73,17 @@ def stage_runtime(cache,output):
             shutil.copyfileobj(src,target)
 
 
+def stage_parser(cache,output):
+    dest=output/'code-tools'
+    dest.mkdir()
+    sha='NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg=='
+    package=fetch('https://registry.npmjs.org/acorn/-/acorn-8.15.0.tgz',cache/'acorn-8.15.0.tgz',sha,'sha512')
+    with tarfile.open(package,'r:gz') as tar:
+        for name,source in {'acorn.mjs':'dist/acorn.mjs','LICENSE':'LICENSE'}.items():
+            with tar.extractfile('package/'+source) as original,(dest/name).open('wb') as target:
+                shutil.copyfileobj(original,target)
+
+
 def stage_shell(output):
     for source in ROOT.iterdir():
         if source.is_file() and (source.suffix in {'.html','.mjs','.css','.png','.webmanifest'} or source.name=='.nojekyll'):
@@ -115,6 +126,7 @@ def main():
         jobs.extend(pool.submit(stage_model,model,args.cache,args.output) for model in CONFIG['models'])
         for j in jobs:j.result()
     subprocess.run([sys.executable,str(ROOT/'scripts/stage-sprite-assets.py'),'--output',str(args.output),'--cache',str(args.cache)],check=True)
+    stage_parser(args.cache,args.output)
     total=sum(p.stat().st_size for p in args.output.rglob('*') if p.is_file())
     if total>=MAX_SITE_SIZE:raise ValueError(f'Staged site {total:,} bytes exceeds the conservative Pages cap.')
     print(f'Pages site: {total:,} bytes; same-origin runtime and two model profiles.',flush=True)
