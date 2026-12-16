@@ -44,6 +44,7 @@ export function screenReply(prompt,answer,topic,formal=false) {
   if (/^(?:to be honest[,\s]+)?(?:this is one of the most challenging questions|i lost the thread|i(?: do not| don['’]t) understand the question)\b/i.test(s))return null;
   if (formal&&/\b(?:could you rephrase|what else can i help|let me know if you(?: need| want)|is there anything else)\b/i.test(s))return null;
   if(formal&&/^(?:I\b|we\b|(?:dear|hi|hello)\b|sure[!,])|\bas an ai\b/i.test(s))return null;
+  if(formal&&/\b(?:you|your|yours|we|our|ours|I|me|my)\b/i.test(s))return null;
   if(topic&&/^no thanks\b|^as an ai\b/i.test(s))return null;
   if(topic&&/^[a-z]{4,20}$/i.test(topic)){
     const anchor=topic.toLowerCase().replace(/s$/,'');
@@ -51,6 +52,7 @@ export function screenReply(prompt,answer,topic,formal=false) {
   }
   const creative=/\b(?:role[- ]?play|screenplay|stage directions|dialogue|script|short story|fictional scene)\b/i.test(prompt);
   const analysis=/\b(?:analy[sz]e|critique|review|author|narrator|literary|summari[sz]e)\b/i.test(prompt);
+  if(!creative&&!analysis&&/["“][^"”\n]{2,120}["”]\s*(?:I |he |she |they )(?:look|looked|turn|turned|smile|smiled|nod|nodded|walk|walked)\b/i.test(s))return null;
   if(!creative && /(?:^|\n)\s*[\[(]\s*(?:smiling|sighs?|laughs?|laughing|pauses?|nods?|stage direction)\s*[\])]/im.test(s))return null;
   if(!creative&&!analysis&&/\b(?:the reader now knows|the author then asks|the narrator (?:then )?says)\b/i.test(s))return null;
   if(!creative&&/(?:'m| am) (?:a )?computer\b[\s\S]{0,150}\b(?:can(?:not|'t)|don['’]t have the ability to)\s+(?:answer|provide responses)/i.test(s))return null;

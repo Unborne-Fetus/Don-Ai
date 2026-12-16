@@ -17,7 +17,7 @@ test('linear equations support grouping, negatives, implicit multiplication and 
   ])assert.equal(equationAnswer(prompt),result,prompt);
 });
 test('nonlinear, undefined, invalid and non-math input are not misrepresented',()=>{
-  assert.match(equationAnswer('x^2 = 4'),/linear equations/);
+  assert.match(equationAnswer('x^3 + x = 4'),/linear equations/);
   assert.match(equationAnswer('x=4/0'),/undefined/);
   assert.match(equationAnswer('x=1 2'),/Check/);
   for(const v of ['Write about x = 42','yo','x and y = 3','x =','x=1; prompt(0)'])assert.equal(equationAnswer(v),null);

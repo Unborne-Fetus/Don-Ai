@@ -6,6 +6,16 @@ const notes={
     'Shorter visible wavelengths, including blue, scatter more strongly than longer wavelengths such as red.',
     'This process, called Rayleigh scattering, sends blue light toward observers from many directions.'
   ],
+  'withdrawal reflex':[
+    'Pulling a hand away from a hot stove is an automatic withdrawal reflex.',
+    'Heat-sensitive pain receptors in the skin send signals to the spinal cord, where nerve circuits activate the muscles that pull the hand away.',
+    'This response can begin before conscious awareness of pain and limits exposure to the hot surface.'
+  ],
+  pulley:[
+    'A compound pulley reduces the force needed to lift a load by distributing its weight among several supporting rope segments.',
+    'The tradeoff is that more rope must be pulled to move the load the same distance.',
+    'In practice, friction reduces the mechanical advantage compared with an ideal pulley system.'
+  ],
   bridge:[
     'A bridge transfers the weight of the deck and the traffic on it to supports such as piers or abutments.',
     'Beams resist bending, arches carry much of their load through compression, and suspension cables carry load in tension.',
@@ -121,6 +131,8 @@ export function explanationIntent(prompt) {
   const lead=/^(?:(?:can|could|would) you )?(?:please )?(?:write|right|wright|rite|draft|compose|give)(?: me)? (?:a|one) (?:(?:short|brief|formal|impersonal) )*paragraph (?:about |explaining |that explains |on )/;
   const request=t.replace(lead,'').replace(/^explain\s+/,'');
   const cases=[
+    ['withdrawal reflex',/^(?:(?:what (?:is|causes) (?:the )?|how (?:does )?(?:the )?)(?:withdrawal|flexor) reflex(?: work)?|(?:why|how) (?:do |does |did )?.{0,45}\b(?:take|pull|move|jerk|snatch|withdraw)(?:s|ing)?\b.{0,35}\bhands?\b.{0,42}\b(?:hot|boiling)\b.{0,30})$/],
+    ['pulley',/^(?:how (?:does )?(?:a )?(?:compound )?pulley(?:s)? (?:work|lift loads?|reduce (?:the )?force)|why (?:does )?(?:a )?(?:compound )?pulley(?:s)? (?:helps?|makes? it easier to) lift (?:heavy )?(?:loads?|objects?))$/],
     ['blue sky',/^(?:why (?:is|does) the sky (?:look |appear )?blue|why the sky (?:is|looks|appears) blue|what makes the sky (?:look |appear )?blue|how the sky gets its blue colou?r|why we see a blue sky|why the sky looks blue (?:in|during) the day)$/],
     ['bridge',/^(?:how (?:do bridges|does a bridge) carry (?:loads|weight)|how bridges carry (?:loads|weight))$/],
     ['rust',/^(?:why (?:does )?(?:iron|metal|steel|metals) rust|how (?:does )?rust form)$/],

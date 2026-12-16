@@ -79,6 +79,42 @@ function linear(side,variable){
 
 const nearly=(a,b)=>a===b||Math.abs(a-b)<=Number.EPSILON*8*Math.max(Math.abs(a),Math.abs(b));
 
+function powerNotation(input) {
+  const superscript='⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return input
+    .replace(/([a-z])\s*\(\s*\^\s*(\d+)\s*\)/gi,'$1^$2')
+    .replace(/([a-z])\s*\^\s*\(\s*(\d+)\s*\)/gi,'$1^$2')
+    .replace(/([a-z])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/gi,(_,v,n)=>v+'^'+[...n].map(c=>superscript.indexOf(c)).join(''));
+}
+
+// Solve equations linear in a single power (e.g. 2x^4+1=x^4+4).
+// Replace that power by one variable, then use the existing safe parser.
+function powerAnswer(parts, variable) {
+  if(!variable)return null;
+  const pattern=new RegExp(variable+'\\s*\\^\\s*(\\d+)(?![\\d.])(?!\\s*\\^)','g');
+  const exponents=parts.flatMap(side=>Array.from(side.matchAll(pattern),m=>Number(m[1])));
+  const degree=exponents[0];
+  if(!degree||degree<2||degree>100||exponents.some(n=>n!==degree))return null;
+  // An unpowered occurrence is a different term, not the same substitution.
+  if(parts.some(side=>side.replace(pattern,'').includes(variable)))return null;
+  const [a,b]=linear(parts[0].replace(pattern,variable),variable);
+  const [c,d]=linear(parts[1].replace(pattern,variable),variable);
+  if(nearly(a,c))return nearly(b,d)?'Any real '+variable+' satisfies the equation.':'No real solution.';
+  const target=(d-b)/(a-c);
+  if(!Number.isFinite(target))return 'The solution is too large to display.';
+  if(target===0)return variable+' = 0';
+  if(target<0&&degree%2===0)return 'No real solution: an even power cannot be negative.';
+  const clean=n=>String(Number(n.toPrecision(12)));
+  const root=Math.sign(target)*Math.pow(Math.abs(target),1/degree);
+  const value=clean(root);
+  const rounded=Math.round(root);
+  const exactInteger=Number.isSafeInteger(rounded)&&rounded**degree===target;
+  const power=variable+'^'+degree+' = '+clean(target)+'. ';
+  const radical=degree===2?'√'+clean(target):degree===3?'∛('+clean(target)+')':degree===4?'⁴√'+clean(target):'the '+degree+'th root of '+clean(target);
+  if(degree%2===0)return power+variable+' = ±'+(exactInteger?String(rounded):radical+' ≈ ±'+value)+'.';
+  return power+variable+' = '+(exactInteger?String(rounded):radical+' ≈ '+value)+'.';
+}
+
 export function equationAnswer(prompt){
   let input=prompt.trim().replace(/[?!]+\s*$/,'');
   const spoken=input.match(/^what\s+is\s+([a-z])\s+(?:if|when)\s+/i);
@@ -86,7 +122,7 @@ export function equationAnswer(prompt){
   const lead=input.match(/^(?:please\s+)?(?:solve(?:\s+for\s+([a-z]))?|find\s+([a-z])|calculate|evaluate)(?:\s*:\s*|\s+)/i);
   const requested=(lead?.[1]??lead?.[2])?.toLowerCase();
   if(lead)input=input.slice(lead[0].length).trim();
-  input=input.replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\*\*/g,'^');
+  input=powerNotation(input).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\*\*/g,'^');
   if(input.length>180||!input.includes('=')||!/^[a-z0-9.\s()+*/^%=-]+$/i.test(input))return null;
   const split=input.toLowerCase().split('=');
   if(split.length!==2||split.some(s=>!s.trim()))return null;
@@ -99,6 +135,8 @@ export function equationAnswer(prompt){
   if(variables.length>1||(requested&&variables[0]!==requested))return null;
   const variable=variables[0];
   try{
+    const powered=powerAnswer(split,variable);
+    if(powered!==null)return powered;
     const [a,b]=linear(split[0],variable),[c,d]=linear(split[1],variable);
     if(!variable)return nearly(b,d)?'True. Both sides equal '+b+'.':'False. The sides are '+b+' and '+d+'.';
     const slope=a-c,constant=d-b;
