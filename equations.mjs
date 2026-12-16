@@ -1,5 +1,14 @@
 import {calculate} from './core.mjs';
 
+// Normalize instructions, not arbitrary prose. The expression parser still
+// validates everything left over before calculating.
+export function mathPromptText(prompt) {
+  return prompt.trim().replace(/[.?!]+\s*$/, '')
+    .replace(/^(?:(?:could|can|would) you\s+)?(?:please\s+)?(?:what is|simplify|evaluate|calculate|compute|work out)\s*:?\s+/i,'')
+    .replace(/(?:\s*[,;:]\s*|\s+)(?:please\s+)?(?:simplify|evaluate|calculate|compute)(?:\s+(?:it|this|that))?(?:\s+please)?$/i,'')
+    .trim();
+}
+
 // Each expression is a*x+b. Only a single variable and linear operations
 // are accepted. No text from the user is executed as JavaScript.
 function linear(side,variable){

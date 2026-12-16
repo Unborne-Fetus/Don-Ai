@@ -118,10 +118,10 @@ export function groundedParagraph(writing,formal) {
 
 export function explanationIntent(prompt) {
   const t=prompt.trim().toLowerCase().replace(/\s+/g,' ').replace(/[?.!]+$/,'');
-  const lead=/^(?:write|right|wright|rite|draft)(?: me)? (?:a|one) (?:(?:short|brief) )?paragraph (?:about |explaining )/;
+  const lead=/^(?:(?:can|could|would) you )?(?:please )?(?:write|right|wright|rite|draft|compose|give)(?: me)? (?:a|one) (?:(?:short|brief|formal|impersonal) )*paragraph (?:about |explaining |that explains |on )/;
   const request=t.replace(lead,'').replace(/^explain\s+/,'');
   const cases=[
-    ['blue sky',/^(?:why (?:is|does) the sky (?:look |appear )?blue|why the sky (?:is|looks|appears) blue|what makes the sky (?:look |appear )?blue)$/],
+    ['blue sky',/^(?:why (?:is|does) the sky (?:look |appear )?blue|why the sky (?:is|looks|appears) blue|what makes the sky (?:look |appear )?blue|how the sky gets its blue colou?r|why we see a blue sky|why the sky looks blue (?:in|during) the day)$/],
     ['bridge',/^(?:how (?:do bridges|does a bridge) carry (?:loads|weight)|how bridges carry (?:loads|weight))$/],
     ['rust',/^(?:why (?:does )?(?:iron|metal|steel|metals) rust|how (?:does )?rust form)$/],
     ['autumn leaves',/^(?:why (?:do )?leaves change colou?r (?:in )?(?:the )?(?:fall|autumn)|how leaves change colou?r in autumn)$/],

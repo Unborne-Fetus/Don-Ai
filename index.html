@@ -8,8 +8,8 @@
 <title>Don AI</title>
 <link rel="icon" type="image/png" href="./don-portrait.png">
 <link rel="apple-touch-icon" href="./don-portrait.png">
-<link rel="stylesheet" href="./ui-v11.css">
-<script type="module" src="./chat-v11.mjs"></script>
+<link rel="stylesheet" href="./ui-v12.css">
+<script type="module" src="./chat-v12.mjs"></script>
 </head>
 <body>
 <header>
@@ -45,6 +45,7 @@
   <form id="form">
     <div class="tray">
       <div id="attachments" aria-live="polite"></div>
+      <p id="download-status" role="status"></p><progress id="download-progress" max="100" aria-label="Background model download" hidden></progress>
       <p id="status" role="status"></p><progress id="progress" max="100" aria-label="Model download progress" hidden></progress>
       <button id="lite" type="button" hidden>Use smaller model</button>
     </div>

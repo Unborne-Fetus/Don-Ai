@@ -33,9 +33,16 @@ export function corruptOutput(prompt,text){
   return false;
 }
 
+export function cleanDraft(text) {
+  return text.trim()
+    .replace(/^(?:(?:sure|certainly|of course)[!,.:]?\s*)?(?:here(?:['’]s| is) (?:your|a|the) (?:short |formal )?(?:paragraph|draft|response)\s*:\s*|(?:short |formal )?paragraph\s*:\s*)/i,'');
+}
+
 export function screenReply(prompt,answer,topic,formal=false) {
   const s=answer.trim();
   if(!s||corruptOutput(prompt,s))return null;
+  if (/^(?:to be honest[,\s]+)?(?:this is one of the most challenging questions|i lost the thread|i(?: do not| don['’]t) understand the question)\b/i.test(s))return null;
+  if (formal&&/\b(?:could you rephrase|what else can i help|let me know if you(?: need| want)|is there anything else)\b/i.test(s))return null;
   if(formal&&/^(?:I\b|we\b|(?:dear|hi|hello)\b|sure[!,])|\bas an ai\b/i.test(s))return null;
   if(topic&&/^no thanks\b|^as an ai\b/i.test(s))return null;
   if(topic&&/^[a-z]{4,20}$/i.test(topic)){
@@ -75,8 +82,9 @@ export function replyVoice(prompt,format) {
 export function completeParagraph(answer){
   const block=answer.trim().split(/\n\s*\n/)[0]?.trim()??'';
   if(!block)return '';
-  const segmenter=new Intl.Segmenter('en',{granularity:'sentence'});
-  const sentences=[...segmenter.segment(block)].map(x=>x.segment.trim()).filter(Boolean);
+  const sentences=(typeof Intl.Segmenter==='function'
+    ? [...new Intl.Segmenter('en',{granularity:'sentence'}).segment(block)].map(x=>x.segment)
+    : block.match(/[^.!?]+(?:[.!?]+[\])'"’”]*|$)/g)??[]).map(x=>x.trim()).filter(Boolean);
   const complete=s=>/[.!?][\])'"’”]*$/.test(s)&&!/(?:\.\.\.|…)$/.test(s);
   while(sentences.length&&!complete(sentences.at(-1)))sentences.pop();
   return sentences.join(' ');
