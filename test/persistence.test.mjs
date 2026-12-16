@@ -1,0 +1,28 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cacheWeights,mobile,modelURL} from '../model-cache.mjs';
+import {readSession,saveSession,SESSION_KEY} from '../session.mjs';
+
+test('model downloads once, even across a new worker instance',async()=>{
+  const key=modelURL(mobile,'q4'), committed=new Map(), states=[];
+  const open=()=>({match:async key=>committed.has(key)?new Response(committed.get(key)):undefined,
+    put:async(key,response)=>committed.set(key,await response.text())});
+  let calls=0;
+  const opts={fetcher:async()=>{calls++;return new Response('model-bytes',{headers:{'content-length':'11'}});},update:s=>states.push(s)};
+  assert.equal(await cacheWeights(open(),key,opts),'saved');
+  assert.equal(committed.get(key),'model-bytes');
+  assert.equal(await cacheWeights(open(),key,opts),'cached');
+  assert.equal(calls,1);assert.equal(states.at(-2).phase,'saved');assert.equal(states.at(-1).phase,'cached');
+});
+test('storage failure does not claim weights are saved or retry secretly',async()=>{
+  let calls=0;
+  await assert.rejects(cacheWeights({match:async()=>undefined,put:async()=>{throw new DOMException('quota','QuotaExceededError');}},'https://example.test/a.onnx',{fetcher:async()=>{calls++;return new Response('a');}}),/storage/);
+  assert.equal(calls,1);
+});
+test('session restores completed turns and interrupted text prompt',()=>{
+  const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  saveSession(storage,{entries:[['You','hello',''],['Don','hi','']],history:[],draft:'test',inflight:{question:'write a paragraph',phase:'starting'},compact:true});
+  const restored=readSession(storage);
+  assert.equal(restored.entries[1][1],'hi');assert.equal(restored.inflight.phase,'starting');assert.equal(restored.compact,true);
+  values.set(SESSION_KEY,'corrupted');assert.deepEqual(readSession(storage),{});
+});

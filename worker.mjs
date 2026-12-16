@@ -1,40 +1,52 @@
-let model;
-let active;
-const labels = ['Downloading chat model','Starting chat model'];
-function report(p) {
-  if (!['progress','initiate','done','ready'].includes(p.status)) return;
-  const pct=Number.isFinite(p.progress) ? ' '+Math.floor(p.progress)+'%' : '';
-  postMessage({id:active.id,status:labels[p.status==='ready'?1:0]+pct+'…'});
-}
-async function load() {
-  const {pipeline,env,TextStreamer,InterruptableStoppingCriteria} = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+import {CACHE_NAME,cacheWeights,desktop,mobile,modelURL} from './model-cache.mjs';
+let model,active;
+function state(phase,status,percent){if(active)postMessage({id:active.id,phase,status,percent});}
+async function load(compact){
+  const profile=compact?mobile:desktop;
+  let cache;
+  try{cache=await globalThis.caches?.open(CACHE_NAME);}catch{}
+  if(!cache)throw Error('Model storage is unavailable. Open Don in a regular browser tab, not private browsing.');
+  let adapter=null;
+  if(!compact&&navigator.gpu){try{adapter=await navigator.gpu.requestAdapter();}catch{}}
+  const {pipeline,env,TextStreamer,InterruptableStoppingCriteria}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
   env.allowLocalModels=false;
+  env.useBrowserCache=true;
   env.backends.onnx.wasm.numThreads=1;
-  const make=(device,dtype='q4')=>pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype,device,progress_callback:report});
+  // Reuse weights from the previous GPU build if already saved. New installs
+  // use one portable q4 file so a GPU failure does not require a second download.
+  const dtype=adapter?.features.has('shader-f16')&&await cache.match(modelURL(profile,'q4f16'))?'q4f16':'q4';
+  const path=modelURL(profile,dtype);
+  await cacheWeights(cache,path,{update({phase,percent}){
+    if(phase==='download')state('download',compact?'Downloading the phone model…':'Downloading the chat model…',percent);
+    if(phase==='cached')state('starting','Loading the saved model…');
+    if(phase==='saved')state('starting','Download saved. Starting Don…');
+  }});
+  const make=(device,format)=>pipeline('text-generation',profile.model,{
+    dtype:format,device,revision:profile.revision,
+  });
   let generator;
-  if(navigator.gpu) {
-    try { const adapter=await navigator.gpu.requestAdapter(); if(adapter)generator=await make('webgpu',adapter.features.has('shader-f16')?'q4f16':'q4'); } catch {
-      postMessage({id:active.id,status:'GPU unavailable; using the slower CPU mode…'});
+  if(adapter){
+    try{generator=await make('webgpu',dtype);}catch(e){
+      if(dtype==='q4f16')throw Error('This device could not start the saved graphics model. Try the smaller model.');
+      state('starting','Graphics unavailable. Starting the same saved model on CPU…');
     }
   }
-  if(!generator) generator=await make('wasm');
-  return {generator, TextStreamer, InterruptableStoppingCriteria};
+  if(!generator)generator=await make('wasm','q4');
+  return {generator,TextStreamer,InterruptableStoppingCriteria};
 }
 self.onmessage=async ({data})=>{
-  if(data.cancel){ if(active?.id===data.id){active.canceled=true;active.stop?.interrupt();} return; }
   if(active)return;
-  active={id:data.id,canceled:false};
+  active={id:data.id};
   const send=payload=>postMessage({id:data.id,...payload});
   try{
-    model??=load().catch(e=>{model=null;throw e;});
+    model??=load(data.compact).catch(e=>{model=null;throw e;});
     const {generator,TextStreamer,InterruptableStoppingCriteria}=await model;
-    if(!active.canceled) {
-      active.stop=new InterruptableStoppingCriteria();
-      send({status:'Writing locally…'});
-      const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:token=>send({token})});
-      const results=await generator(data.messages,{max_new_tokens:320,do_sample:false,return_full_text:false,stopping_criteria:active.stop,streamer});
-      if(!active.canceled)send({done:true,text:results[0].generated_text});
-    }
-    if(active.canceled)send({stopped:true});
-  } catch(e){send({error:e.message||'Unable to start the model.'});} finally{active=null;}
+    state('writing','Don is typing…');
+    const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:token=>send({token})});
+    const results=await generator(data.messages,{
+      max_new_tokens:data.compact?144:192,do_sample:false,return_full_text:false,
+      stopping_criteria:new InterruptableStoppingCriteria(),streamer,
+    });
+    send({done:true,text:results[0].generated_text});
+  }catch(e){send({error:e.message||'Unable to start the model.'});}finally{active=null;}
 };

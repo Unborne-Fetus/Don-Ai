@@ -2,23 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101715">
 <meta name="description" content="Don AI: a small browser-local chat for writing, math, and reading files.">
 <title>Don AI</title>
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs"></script>
+<link rel="stylesheet" href="./style.css?v=3">
+<script type="module" src="./app.mjs?v=3"></script>
 </head>
 <body>
-<header><div class="brand"><span aria-hidden="true">D</span> Don AI</div><button id="clear" type="button">New chat</button></header>
+<header><div class="brand"><span class="avatar" aria-hidden="true">D</span><div>Don<small id="device">On-device chat</small></div></div><button id="clear" type="button">New chat</button></header>
 <main>
-  <section id="welcome"><p class="eyebrow">ON-DEVICE CHAT</p><h1>Don AI</h1><p>Hey, I’m Don. Send me a math problem, something to write, or a file to read.</p>
-  <div class="examples"><button type="button" data-example="Calculate (18 + 6) / 4">Try a calculation</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Draft a paragraph</button></div></section>
+  <section id="welcome" aria-label="Start a chat">
+    <p class="date-label">New conversation</p>
+    <div class="intro entry answer"><strong>Don</strong><p>Hey, I’m Don. Send me a math problem, something to write, or a file to read.</p></div>
+    <div class="examples"><button type="button" data-example="Calculate (18 + 6) / 4">Try a calculation</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Draft a paragraph</button></div>
+  </section>
   <section id="chat" role="log" aria-label="Conversation" aria-live="polite"></section>
 </main>
 <div class="dock"><form id="form">
-  <label for="prompt" class="sr">Message</label><textarea id="prompt" placeholder="Ask something…" rows="2" maxlength="4000"></textarea>
+  <label for="prompt" class="sr">Message</label><textarea id="prompt" placeholder="Message Don" rows="2" maxlength="4000"></textarea>
   <div id="attachments" aria-live="polite"></div>
-  <div class="actions"><label class="attach" for="files">Attach files</label><input id="files" type="file" class="sr" multiple accept=".txt,.md,.csv,.tsv,.json,.log,.xml,.html,.css,.js,.mjs,.py,.c,.cpp,.h,.java,.yaml,.yml,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp,.gif"><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit">Send</button></div>
-  <p id="status" role="status"></p>
-</form><p class="privacy">Files stay on this device. Under 20 MB per file. First AI reply downloads a model.</p></div>
+  <div class="actions"><label class="attach" for="files"><span aria-hidden="true">+</span> Attach files</label><input id="files" type="file" class="sr" multiple accept=".txt,.md,.csv,.tsv,.json,.log,.xml,.html,.css,.js,.mjs,.py,.c,.cpp,.h,.java,.yaml,.yml,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp,.gif"><button id="lite" type="button" hidden>Use smaller model</button><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit">Send</button></div>
+  <p id="status" role="status"></p><progress id="progress" max="100" aria-label="Model download progress" hidden></progress>
+</form><p class="privacy">Files stay on this device · Under 20 MB each</p></div>
 </body></html>
