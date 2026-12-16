@@ -32,7 +32,16 @@ export function codeParts(text){
   return parts;
 }
 function inspectRequest(prompt){
-  const question=prompt.trim();
+  let question=prompt.trim().replace(/\r\n?/g,'\n');
+  // Infer the language only for explicit syntax requests with a labeled block.
+  const block=question.indexOf(fence);
+  if(block>0){
+    const heading=question.slice(0,block).trim();
+    const body=question.slice(block);
+    const label=body.slice(3).match(/^(js|javascript|mjs|json)[ \t]*\n/i);
+    const check=/^(?:(?:please|can you|could you)\s+)*(?:(?:check|validate|parse)(?: (?:this|my|the))?(?: (?:code|syntax))?(?: for syntax errors)?|is this valid|(?:are there any )?syntax errors)[?:.]?$/i;
+    if(label&&check.test(heading))question='check '+label[1]+': '+body;
+  }
   const top=question.match(/^(?:(?:please|can you|could you|would you)\s+)*(validate|parse|check|format|pretty[- ]print|sort keys in)\s+(?:the\s+)?(?:syntax\s+(?:of|in)\s+)?(json|javascript|js|mjs)\b(?:\s+(?:for syntax errors|syntax))?(?:\s*:\s*|\s*\n|[?.]?$)/i);
   if(!top)return null;
   const lang=/^json$/i.test(top[2])?'json':'javascript';
@@ -41,6 +50,9 @@ function inspectRequest(prompt){
   if(code.startsWith(fence)){
     const p=codeParts(code);
     if(p.length!==1||p[0].code===undefined)return {error:'Please provide one complete code block.'};
+    const label=p[0].language.toLowerCase();
+    if(label!=='text'&&!(lang==='json'?label==='json':['js','javascript','mjs'].includes(label)))
+      return {error:'The code block language differs from the requested language. Please confirm which language to check.'};
     code=p[0].code;
   }
   if(!code)return {error:'Please paste the '+(lang==='json'?'JSON':'JavaScript')+' you would like me to inspect.'};
@@ -76,7 +88,13 @@ export async function mikeInspect(prompt,loadParser=()=>import('./code-tools/aco
     parse(code,{ecmaVersion:'latest',sourceType:'module',allowHashBang:true});
     return 'No JavaScript syntax errors were detected. The code was parsed as an ES module, not executed.';
   }catch(e){
-    if(e.loc)return 'JavaScript syntax error at line '+e.loc.line+', column '+(e.loc.column+1)+': '+e.message.replace(/\s*\(\d+:\d+\)$/,'')+'.';
+    if(e.loc){
+      const line=code.split('\n')[e.loc.line-1];
+      const col=e.loc.column;
+      const start=Math.max(0,col-50);
+      const context=line&&!line.includes(fence)?'\n\n'+codeBlock('text','| '+line.slice(start,col+50)+'\n| '+line.slice(start,col).replace(/[^\t]/g,' ')+'^'):'';
+      return 'JavaScript syntax error at line '+e.loc.line+', column '+(e.loc.column+1)+': '+e.message.replace(/\s*\(\d+:\d+\)$/,'')+'.'+context;
+    }
     return 'The JavaScript parser is unavailable. No syntax check was performed.';
   }
 }
