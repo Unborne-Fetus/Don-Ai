@@ -1,1 +1,1 @@
-import './chat-v9.mjs';
+import './chat-v10.mjs';

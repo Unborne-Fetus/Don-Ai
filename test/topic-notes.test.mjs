@@ -16,3 +16,12 @@ test('reference paragraphs cover distinct topics without hijacking custom writin
   assert.equal(groundedParagraph(writingIntent('Write a long paragraph about pizza.'),true),null);
   assert.equal(groundedParagraph(writingIntent('Write a paragraph about pizza.'),false),null);
 });
+
+import {explanationIntent} from '../topic-notes.mjs';
+test('the built-in writing example answers the science accurately without a download',()=>{
+  for(const q of ['Write a short paragraph explaining why the sky looks blue.','Why does the sky look blue?','Right a paragraph about why the sky is blue']){
+    const intent=explanationIntent(q);
+    assert.match(groundedParagraph(intent,true),/Rayleigh scattering/);
+  }
+  assert.equal(explanationIntent('Why is the sky red at sunset?'),null);
+});

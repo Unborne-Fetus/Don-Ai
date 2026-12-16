@@ -1,6 +1,11 @@
 // Short, deliberately factual reference notes. This pack is optional:
 // unknown topics and custom styles still use the local model.
 const notes={
+  'blue sky':[
+    'The daytime sky appears blue because air molecules scatter sunlight.',
+    'Shorter visible wavelengths, including blue, scatter more strongly than longer wavelengths such as red.',
+    'This process, called Rayleigh scattering, sends blue light toward observers from many directions.'
+  ],
   pizza:[
     'Pizza is a baked flatbread topped with ingredients that can include sauce, cheese, vegetables, or meat.',
     'Its crust may be thin and crisp, soft and airy, or thick enough to support a substantial layer of toppings.',
@@ -84,4 +89,12 @@ export function groundedParagraph(writing,formal) {
   const label=writing.topic?.toLowerCase().trim().replace(/^(?:the|a|an)\s+/,'');
   const key=Object.hasOwn(aliases,label)?aliases[label]:label;
   return key&&Object.hasOwn(notes,key)?notes[key].join(' '):null;
+}
+
+export function explanationIntent(prompt) {
+  const t=prompt.trim().toLowerCase().replace(/\s+/g,' ').replace(/[?.!]+$/,'');
+  const direct=/^(?:why (?:is|does) the sky (?:look |appear )?blue|what makes the sky (?:look |appear )?blue|explain why the sky (?:is|looks|appears) blue)$/;
+  const draft=/^(?:write|right|wright|rite|draft)(?: me)? (?:a|one) (short |brief )?paragraph (?:about |explaining )why the sky (?:is|looks|appears) blue$/;
+  if(direct.test(t)||draft.test(t))return {prompt:'Write a short paragraph explaining why the daytime sky looks blue.',topic:'blue sky',format:'paragraph'};
+  return null;
 }

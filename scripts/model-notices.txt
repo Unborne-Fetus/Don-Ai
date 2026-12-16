@@ -1,0 +1,17 @@
+Don AI redistributes these third-party runtime and model artifacts:
+
+Transformers.js 3.8.1, Hugging Face and contributors.
+https://github.com/huggingface/transformers.js/tree/3.8.1
+The upstream package license is included at runtime/LICENSE.
+
+SmolLM2-135M-Instruct, Hugging Face.
+https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
+Apache License 2.0; pinned upstream ONNX weights published by Hugging Face.
+
+Qwen2.5-0.5B-Instruct, Qwen Team, Alibaba Group.
+https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+Apache License 2.0. ONNX conversion and published quantized weights:
+https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct
+
+The model files are split into delivery parts without changing their bytes.
+See Apache-2.0.txt for the model license.

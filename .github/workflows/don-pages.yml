@@ -1,0 +1,37 @@
+name: Don Pages (same-site models)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: don-pages
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test test/*.test.mjs
+      - uses: actions/cache@v4
+        with:
+          path: .pages-cache
+          key: don-pinned-web-models-${{ hashFiles('scripts/pages-models.json') }}
+      - run: python3 scripts/build-pages.py --output _site --cache .pages-cache
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

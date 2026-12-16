@@ -36,3 +36,10 @@ test('paragraphs default to a formal, impersonal voice while chats stay casual',
   const formal='Pizza consists of a baked crust topped with sauce, cheese, or other ingredients.';
   assert.equal(screenReply('Write a paragraph about pizza.',formal,'pizza',true),formal);
 });
+
+import {completeParagraph} from '../reply-guard.mjs';
+test('a paragraph never publishes the incomplete trailing clause',()=>{
+  assert.equal(completeParagraph('The canyon was shaped by erosion. Sediment moved downstream. The explanation continues when'), 'The canyon was shaped by erosion. Sediment moved downstream.');
+  assert.equal(completeParagraph('Water evaporates when'), '');
+  assert.equal(completeParagraph('The atmosphere scatters shorter wavelengths.\n\nThe model began a second paragraph'), 'The atmosphere scatters shorter wavelengths.');
+});

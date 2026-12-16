@@ -1,0 +1,24 @@
+{
+  "runtime": {
+    "url": "https://registry.npmjs.org/@huggingface/transformers/-/transformers-3.8.1.tgz",
+    "sha512Base64": "tsTk4zVjImqdqjS8/AOZg2yNLd1z9S5v+7oUPpXaasDRwEDhB+xnglK1k5cad26lL5/ZIaeREgWWy0bs9y9pPA=="
+  },
+  "models": [
+    {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "1aa2c784701448c41116d0470738b551c29a99d2",
+      "name": "smol.onnx",
+      "weights": "model_q4.onnx",
+      "size": 182068553,
+      "sha256": "933577110303a2964096d19b6f15d3b4639bef7f99481ac0b61d9f3ad72f392a"
+    },
+    {
+      "repo": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+      "name": "qwen.onnx",
+      "weights": "model_quantized.onnx",
+      "size": 512096557,
+      "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+    }
+  ]
+}

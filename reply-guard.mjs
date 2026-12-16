@@ -57,3 +57,13 @@ export function replyVoice(prompt,format) {
     instruction:'You are Don. Keep conversation brief and natural, like a helpful text. Answer the latest question. If asked to write something, give the draft itself and follow the requested tone. Use only the facts in the request or well-established facts. No canned intro, invented names, or unasked roleplay.',
   };
 }
+
+export function completeParagraph(answer){
+  const block=answer.trim().split(/\n\s*\n/)[0]?.trim()??'';
+  if(!block)return '';
+  const segmenter=new Intl.Segmenter('en',{granularity:'sentence'});
+  const sentences=[...segmenter.segment(block)].map(x=>x.segment.trim()).filter(Boolean);
+  const complete=s=>/[.!?][\])'"’”]*$/.test(s)&&!/(?:\.\.\.|…)$/.test(s);
+  while(sentences.length&&!complete(sentences.at(-1)))sentences.pop();
+  return sentences.join(' ');
+}
