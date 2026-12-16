@@ -23,7 +23,7 @@ function command(word,options) {
 function full(format,length,topic){
   const descriptor=(length?length+' ':'')+format;
   const article=/^[aeiou]/i.test(descriptor)?'an':'a';
-  return {prompt:'Write '+article+' '+descriptor+' about '+topic+'.',topic,format};
+  return {prompt:'Write '+article+' '+descriptor+' about '+topic+'.',topic,format,length};
 }
 export function writingIntent(prompt) {
   const m=prompt.trim().match(/^(?:please\s+)?([\p{L}]+)\s+(?:(?:me|us)\s+)?(?:(?:a|an|one)\s+)?(?:(short|brief|long)\s+)?([\p{L}]+)\s+([\p{L}]+)\s+([\s\S]+)$/iu);
