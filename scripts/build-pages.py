@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,6 +114,7 @@ def main():
         jobs=[pool.submit(stage_runtime,args.cache,args.output)]
         jobs.extend(pool.submit(stage_model,model,args.cache,args.output) for model in CONFIG['models'])
         for j in jobs:j.result()
+    subprocess.run([sys.executable,str(ROOT/'scripts/stage-sprite-assets.py'),'--output',str(args.output),'--cache',str(args.cache)],check=True)
     total=sum(p.stat().st_size for p in args.output.rglob('*') if p.is_file())
     if total>=MAX_SITE_SIZE:raise ValueError(f'Staged site {total:,} bytes exceeds the conservative Pages cap.')
     print(f'Pages site: {total:,} bytes; same-origin runtime and two model profiles.',flush=True)

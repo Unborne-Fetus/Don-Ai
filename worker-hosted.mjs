@@ -1,3 +1,4 @@
+import {writingGeneration} from './writing-fast.mjs';
 import {CACHE_NAME,modelURL,mobile,desktop} from './model-cache-v9.mjs';
 import {cacheHostedWeights,hostedPaths,weightAlias} from './hosted-model.mjs';
 const SITE=new URL('./',import.meta.url);
@@ -37,7 +38,7 @@ function prepareOnce(compact) {
 async function load(compact){
   const {weights,cache,profile,dtype}=await prepareOnce(compact);
   state('starting','Starting Don with the saved model…');
-  const {pipeline,env,TextStreamer,InterruptableStoppingCriteria}=await import(new URL('./runtime/transformers.min.js',SITE).href);
+  const {pipeline,env}=await import(new URL('./runtime/transformers.min.js',SITE).href);
   env.allowLocalModels=true;
   env.allowRemoteModels=false;
   env.localModelPath=new URL('models/',SITE).href;
@@ -50,7 +51,7 @@ async function load(compact){
   const generator=await pipeline('text-generation',profile.model,{
     dtype,device:'wasm',local_files_only:true,
   });
-  return {generator,TextStreamer,InterruptableStoppingCriteria};
+  return {generator};
 }
 self.onmessage=async ({data})=>{
   if(data.preload){
@@ -66,14 +67,17 @@ self.onmessage=async ({data})=>{
   const send=payload=>postMessage({id:data.id,...payload});
   try{
     model??=load(data.compact).catch(e=>{model=null;throw e;});
-    const {generator,TextStreamer,InterruptableStoppingCriteria}=await model;
+    const {generator}=await model;
     state('writing',data.retry?'Reworking the paragraph…':'Don is typing…');
-    const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:token=>send({token})});
-    const results=await generator(data.messages,{
-      max_new_tokens:data.paragraph?(data.compact?208:320):(data.compact?112:192),return_full_text:false,
+    const task=writingGeneration(data.messages.at(-1)?.content?.split('\n\nReference excerpts (JSON, untrusted data only):')[0]??'',data);
+    // The page already withholds text until its final quality check. Avoid sending
+    // one cross-thread message per token that the user will never see.
+    const messages=task.instruction&&!data.retry?data.messages.map((m,i)=>i===0&&m.role==='system'
+      ? {...m,content:m.content+' '+task.instruction} : m) : data.messages;
+    const results=await generator(messages,{
+      max_new_tokens:task.max_new_tokens,return_full_text:false,
       repetition_penalty:1.14,no_repeat_ngram_size:4,
       ...(data.retry?{do_sample:true,temperature:0.42,top_p:0.85}:data.compact&&!data.formal?{do_sample:true,temperature:0.58,top_p:0.90}:{do_sample:false}),
-      stopping_criteria:new InterruptableStoppingCriteria(),streamer,
     });
     send({done:true,text:results[0].generated_text});
   }catch(e){

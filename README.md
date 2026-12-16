@@ -17,3 +17,11 @@ Run tests with `node --test test/*.test.mjs`.
 ## GitHub Pages
 
 In Settings → Pages, select GitHub Actions. The workflow builds the static site and publishes it from main.
+
+## Graphing and sprites
+
+Open **Math** to plot up to six functions, inspect a function at an x-value, and evaluate square roots, powers, logarithms, or trigonometric functions. Angles default to radians; switch to degrees in the calculator. The chat and calculator handle common count, grouping, and distance word problems. This is not a general symbolic algebra engine.
+
+Ask for a small sprite, for example “Draw a sprite of a red mushroom.” Don runs the MIT-licensed [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) model on your device and offers a 16×16 PNG. It downloads the sprite model (about 17.6 MB) only when needed. This feature is for pixel sprites, not photorealistic images, animations, or editing uploads. The staged sprite assets include the upstream license and notice.
+
+Common text edits such as proofreading simple typos, word counts, and bullet conversion work without inference. Short prompts use a smaller generation budget; writing on unfamiliar topics can still be uneven.
