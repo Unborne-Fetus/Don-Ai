@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheWeights,mobile,modelURL} from '../model-cache.mjs';
-import {readSession,saveSession,SESSION_KEY} from '../session.mjs';
+import {readSession,saveSession,SESSION_KEY,laptopProfile,restoreProfile} from '../session.mjs';
 
 test('model downloads once, even across a new worker instance',async()=>{
   const key=modelURL(mobile,'q4'), committed=new Map(), states=[];
@@ -49,4 +49,17 @@ test('denials and rate limits are not retried; a repeated network error is actio
     calls++;throw new TypeError('Failed to fetch');
   }}),/could not reach its host/);
   assert.equal(calls,2);
+});
+
+test('laptop models are opt-in, pinned and separate by assistant',()=>{
+  assert.equal(restoreProfile({},false),'large');
+  assert.equal(restoreProfile({},true),'compact');
+  assert.match(laptopProfile(false).model,/Qwen2\.5-1\.5B-Instruct$/);
+  assert.match(laptopProfile(true).model,/Coder-1\.5B-Instruct$/);
+  for(const coding of [false,true])assert.match(laptopProfile(coding).revision,/^[a-f0-9]{40}$/);
+  const saved=readSession({getItem:()=>JSON.stringify({profileChoice:'enhanced'})});
+  assert.equal(restoreProfile(saved,false),'enhanced');
+  for(const phase of ['starting','writing','download','checking']){
+    assert.equal(restoreProfile({...saved,inflight:{phase}},false),'large');
+  }
 });
