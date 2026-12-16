@@ -38,3 +38,10 @@ test('decode limits save tokens on explicit short writing without lowering long 
   assert.equal(writingGeneration('Tell me about bridges',{compact:false}).max_new_tokens,192);
   assert.ok(writingGeneration('Write one sentence about bridges',{compact:true}).max_new_tokens<=112);
 });
+
+test('short thank-you drafts stay grounded in the supplied recipient and reason',()=>{
+  assert.equal(instantWriting('Write a brief thank-you note to Maya for helping move the bookcase.'),'Maya, thank you for helping move the bookcase. I really appreciate it!');
+  assert.equal(instantWriting('Draft a formal thank-you email to Sam Lee for staying late.'),'Sam Lee, thank you for staying late. Your help was greatly appreciated.');
+  assert.equal(instantWriting('Write a short thank-you text to Ren for sharing the notes but do not mention the class.'),null);
+  assert.equal(instantWriting('Send a thank-you note to Maya for helping move the bookcase'),null);
+});

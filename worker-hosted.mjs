@@ -1,4 +1,4 @@
-import {writingGeneration} from './writing-fast.mjs';
+import {writingGeneration} from './writing-fast.mjs?v=15';
 import {CACHE_NAME,modelURL,mobile,desktop} from './model-cache-v9.mjs';
 import {cacheHostedWeights,hostedPaths,weightAlias} from './hosted-model.mjs';
 const SITE=new URL('./',import.meta.url);

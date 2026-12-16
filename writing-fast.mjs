@@ -51,6 +51,15 @@ function extractSentences(body){
 
 export function instantWriting(prompt){
   const s=prompt.trim().replace(LEAD,'');
+  // Generate a draft from the exact recipient and reason, without inventing
+  // events or claiming to send it. Avoid silently ignoring extra conditions.
+  const thanks=s.replace(/[.!?]+$/,'').match(/^(?:write|draft|compose) (?:me )?(?:a|one) (?:(short|brief|quick|formal) )?(?:thank[- ]you (?:note|text|message|email)|(?:note|text|message|email) (?:to thank|thanking)) (?:to )?([\p{L}][\p{L}'’-]*(?: [\p{L}][\p{L}'’-]*){0,2}) for ([\p{L}\p{N}][\p{L}\p{N} '’&-]{1,100})$/iu);
+  if(thanks&&!/\b(?:without|mention|ignore|but|using|tone|in the style|do not|don['’]t)\b/i.test(thanks[3])){
+    const [,tone,name,reason]=thanks;
+    return tone?.toLowerCase()==='formal'
+      ? name+', thank you for '+reason+'. Your help was greatly appreciated.'
+      : name+', thank you for '+reason+'. I really appreciate it!';
+  }
   // Transform literal supplied text. No inferred meaning, text added, or details dropped.
   const split=s.match(/^([^:\n]{3,150}):\s*([\s\S]{1,3500})$/);
   if(!split)return null;
