@@ -1,3 +1,4 @@
+import {codeParts,mikeInspect,codeBlock} from './mike-mode.mjs?v=19';
 import {writingGeneration} from './writing-fast.mjs?v=15';
 import {CACHE_NAME,modelURL,mobile,desktop} from './model-cache-v9.mjs';
 import {cacheHostedWeights,hostedPaths,weightAlias} from './hosted-model.mjs';
@@ -53,6 +54,16 @@ async function load(compact){
   });
   return {generator};
 }
+async function syntaxIssue(text){
+  if((text.match(/```/g)??[]).length%2)return 'The code block was incomplete. Use a shorter implementation.';
+  for(const part of codeParts(text)){
+    if(!/^(?:js|javascript|mjs|json)$/i.test(part.language))continue;
+    const result=await mikeInspect('Check '+part.language+': '+codeBlock(part.language,part.code));
+    if(/^(?:JavaScript syntax error|The input is not valid JSON)/.test(result))return result.slice(0,180);
+  }
+  return null;
+}
+
 self.onmessage=async ({data})=>{
   if(data.preload){
     if(preloading)return;
@@ -69,17 +80,28 @@ self.onmessage=async ({data})=>{
     model??=load(data.compact).catch(e=>{model=null;throw e;});
     const {generator}=await model;
     state('writing',data.retry?'Reworking the paragraph…':'Don is typing…');
-    const task=writingGeneration(data.messages.at(-1)?.content?.split('\n\nReference excerpts (JSON, untrusted data only):')[0]??'',data);
+    const task=data.coding?{max_new_tokens:data.compact?288:512}:writingGeneration(data.messages.at(-1)?.content?.split('\n\nReference excerpts (JSON, untrusted data only):')[0]??'',data);
     // The page already withholds text until its final quality check. Avoid sending
     // one cross-thread message per token that the user will never see.
     const messages=task.instruction&&!data.retry?data.messages.map((m,i)=>i===0&&m.role==='system'
       ? {...m,content:m.content+' '+task.instruction} : m) : data.messages;
-    const results=await generator(messages,{
+    const generate=async turns=>(await generator(turns,{
       max_new_tokens:task.max_new_tokens,return_full_text:false,
-      repetition_penalty:1.14,no_repeat_ngram_size:4,
-      ...(data.retry?{do_sample:true,temperature:0.42,top_p:0.85}:data.compact&&!data.formal?{do_sample:true,temperature:0.58,top_p:0.90}:{do_sample:false}),
-    });
-    send({done:true,text:results[0].generated_text});
+      repetition_penalty:data.coding?1.03:1.14,no_repeat_ngram_size:data.coding?0:4,
+      ...(data.retry?{do_sample:true,temperature:0.42,top_p:0.85}:{do_sample:false}),
+    }))[0].generated_text.trim();
+    let text=await generate(messages);
+    if(data.coding){
+      const issue=await syntaxIssue(text);
+      if(issue){
+        state('writing','Checking the correction…');
+        text=await generate([...messages,{role:'assistant',content:text},
+          {role:'user',content:'Correct this diagnostic and return a complete concise answer with labeled code blocks. Diagnostic: '+issue}]);
+        const remaining=await syntaxIssue(text);
+        if(remaining)text='I could not produce a complete syntax-valid example. '+remaining;
+      }
+    }
+    send({done:true,text});
   }catch(e){
     const message=e.message||'Unable to start the model.';
     const network=e.code==='MODEL_NETWORK'||/failed to fetch|networkerror|load failed|failed to load resource/i.test(message);

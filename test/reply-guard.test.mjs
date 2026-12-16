@@ -43,3 +43,17 @@ test('a paragraph never publishes the incomplete trailing clause',()=>{
   assert.equal(completeParagraph('Water evaporates when'), '');
   assert.equal(completeParagraph('The atmosphere scatters shorter wavelengths.\n\nThe model began a second paragraph'), 'The atmosphere scatters shorter wavelengths.');
 });
+
+test('dependent questions keep the latest exchange, fresh source starts clean',()=>{
+  const pair=[{role:'user',content:'Sort a list'},{role:'assistant',content:'Use sorted(items).'}];
+  for(const q of ['Why does that work?', 'Can you optimize it?', 'Add unit tests', 'Now in JavaScript'])
+    assert.deepEqual(compactContext(q,pair),pair);
+  for(const q of ['What is a closure?', 'Explain this\n```js\nx()\n```','New topic: why does it rain?'])
+    assert.deepEqual(compactContext(q,pair),[]);
+});
+test('repeated code is permitted without disabling prose loop detection',()=>{
+  const loop='one two three four five '.repeat(3);
+  const code='```js\n'+('const x = foo(bar, baz);\n').replace('const x = ','result[i++] = ').repeat(3)+'```';
+  assert.equal(screenReply('write code',code,null,false,true),code);
+  assert.equal(screenReply('write code',loop,null,false,true),null);
+});
