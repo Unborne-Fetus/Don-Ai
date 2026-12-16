@@ -20,3 +20,13 @@ test('an unrelated refusal or story cannot pass as the specified pizza paragraph
   assert.equal(screenReply('Write a paragraph about pizza.','The forest is quiet under grey skies.','pizza'),null);
   assert.equal(screenReply('Write a paragraph about pizza.','Pizza has a crisp crust and a warm layer of melted cheese.','pizza'),'Pizza has a crisp crust and a warm layer of melted cheese.');
 });
+
+test('speech homophones are accepted in a writing request, not globally',()=>{
+  for(const word of ['Right','Rite','Wright','Writ']){
+    const r=writingIntent(word+' a paragraph about pizza');
+    assert.equal(r.prompt,'Write a paragraph about pizza.');
+    assert.equal(r.topic,'pizza');
+  }
+  assert.equal(writingIntent('right a wrong'),null);
+  assert.equal(writingIntent('right angle'),null);
+});

@@ -26,3 +26,27 @@ test('session restores completed turns and interrupted text prompt',()=>{
   assert.equal(restored.entries[1][1],'hi');assert.equal(restored.inflight.phase,'starting');assert.equal(restored.compact,true);
   values.set(SESSION_KEY,'corrupted');assert.deepEqual(readSession(storage),{});
 });
+
+import {fetchModelResponse} from '../model-cache-v9.mjs';
+test('a transient network interruption retries once, then succeeds',async()=>{
+  let attempts=0;const stages=[];
+  const response=await fetchModelResponse('https://example.test/model',{delay:async()=>{},update:e=>stages.push(e.phase),fetcher:async()=>{
+    if(++attempts===1)throw new TypeError('Failed to fetch');
+    return new Response('model');
+  }});
+  assert.equal(await response.text(),'model');assert.equal(attempts,2);assert.deepEqual(stages,['retry']);
+});
+test('denials and rate limits are not retried; a repeated network error is actionable',async()=>{
+  for(const code of [403,429]){
+    let calls=0;
+    await assert.rejects(fetchModelResponse('https://example.test/model',{delay:async()=>{},fetcher:async()=>{
+      calls++;return new Response(null,{status:code});
+    }}),e=>e.code==='MODEL_NETWORK');
+    assert.equal(calls,1);
+  }
+  let calls=0;
+  await assert.rejects(fetchModelResponse('https://example.test/model',{delay:async()=>{},fetcher:async()=>{
+    calls++;throw new TypeError('Failed to fetch');
+  }}),/could not reach its host/);
+  assert.equal(calls,2);
+});
