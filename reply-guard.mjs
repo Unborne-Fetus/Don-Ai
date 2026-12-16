@@ -1,0 +1,59 @@
+export const HISTORY_VERSION=2;
+
+export function clarifyFragment(input) {
+  const s=input.trim();
+  if (/^\p{L}[\s.!?…]*$/u.test(s)) {
+    const letter=Array.from(s)[0];
+    return 'What did you mean by “'+letter+'”?';
+  }
+  if (/^[.?!…,—–-]+$/u.test(s)) return 'Can you send a little more?';
+  return null;
+}
+
+export function compactContext(prompt,history) {
+  const s=prompt.trim();
+  const plainFollowUp=/^(?:and\b|also\b|what about\b|how about\b|why[?.!]?$|again[?.!]?$|try again\b|continue[?.!]?$|go on[?.!]?$)/i;
+  const revision=/^(?:please\s+|(?:can|could|would) you\s+)?(?:make|rewrite|revise|shorten|expand|simplify|explain|say|do|translate)\b[\s\S]*\b(?:it|that|this|your (?:answer|reply|draft)|the (?:last|previous) (?:answer|reply|draft))\b/i;
+  if (!plainFollowUp.test(s)&&!revision.test(s))return [];
+  const pair=history.slice(-2);
+  return pair.length===2&&pair[0].role==='user'&&pair[1].role==='assistant'?pair:[];
+}
+
+export function screenReply(prompt,answer,topic,formal=false) {
+  const s=answer.trim();
+  if(!s)return null;
+  if(formal&&/^(?:I\b|we\b|(?:dear|hi|hello)\b|sure[!,])|\bas an ai\b/i.test(s))return null;
+  if(topic&&/^no thanks\b|^as an ai\b/i.test(s))return null;
+  if(topic&&/^[a-z]{4,20}$/i.test(topic)){
+    const anchor=topic.toLowerCase().replace(/s$/,'');
+    if(!s.toLowerCase().includes(anchor))return null;
+  }
+  const creative=/\b(?:role[- ]?play|screenplay|stage directions|dialogue|script|short story|fictional scene)\b/i.test(prompt);
+  const analysis=/\b(?:analy[sz]e|critique|review|author|narrator|literary|summari[sz]e)\b/i.test(prompt);
+  if(!creative && /(?:^|\n)\s*[\[(]\s*(?:smiling|sighs?|laughs?|laughing|pauses?|nods?|stage direction)\s*[\])]/im.test(s))return null;
+  if(!creative&&!analysis&&/\b(?:the reader now knows|the author then asks|the narrator (?:then )?says)\b/i.test(s))return null;
+  if(!creative&&/(?:'m| am) (?:a )?computer\b[\s\S]{0,150}\b(?:can(?:not|'t)|don['’]t have the ability to)\s+(?:answer|provide responses)/i.test(s))return null;
+  const signature=s.match(/\n\s*(?:[Ss]incerely|[Rr]egards|[Bb]est(?: [Rr]egards)?|[Cc]heers),?\s*\n\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\s*$/);
+  if(signature&&!creative&&!prompt.toLowerCase().includes(signature[1].toLowerCase()))return null;
+  const words=s.toLowerCase().match(/[\p{L}\p{N}'’]+/gu)??[], phrases=new Map();
+  for(let i=0;i+5<=words.length;i++){
+    const key=words.slice(i,i+5).join(' '),seen=(phrases.get(key)??0)+1;
+    if(seen>=3&&!creative)return null;
+    phrases.set(key,seen);
+  }
+  return s;
+}
+
+export function replyVoice(prompt,format) {
+  const explicit = /\b(?:first[- ]person|from my perspective|personal tone|casual tone|in a casual|informal tone|make it casual|(?:a|an) (?:casual|informal) (?:paragraph|essay|draft|summary|report|article))\b/i.test(prompt);
+  const draft = ['paragraph','summary'].includes(format) ||
+    /\b(?:write|draft|compose|give|create)\b[\s\S]{0,65}\b(?:paragraph|essay|summary|report|article|analysis)\b/i.test(prompt);
+  const formal=draft&&!explicit;
+  return formal?{
+    formal,
+    instruction:'You are Don. Provide only the requested draft in a formal, impersonal, third-person style. Do not address or refer to the writer or reader. Stay on the stated topic. Use complete sentences. No greeting, preamble, sign-off, invented quotes, or made-up names. Use only supplied details or well-established facts.',
+  }:{
+    formal,
+    instruction:'You are Don. Keep conversation brief and natural, like a helpful text. Answer the latest question. If asked to write something, give the draft itself and follow the requested tone. Use only the facts in the request or well-established facts. No canned intro, invented names, or unasked roleplay.',
+  };
+}
