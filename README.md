@@ -1,6 +1,6 @@
 # Don AI
 
-A small chat that runs in the browser. Don drafts short text and answers simple questions with the open Qwen2.5 0.5B model. Enter expressions such as `(18 + 6) / 4` for a verified calculation without a model download.
+A small chat that runs in the browser. Don drafts short text and answers simple questions with the open Qwen2.5 0.5B model. Enter arithmetic or one-variable linear equations such as `x = 34*8-7`, `2x+3=11`, or `(18 + 6) / 4` for a verified calculation without a model download.
 
 ## Run it
 

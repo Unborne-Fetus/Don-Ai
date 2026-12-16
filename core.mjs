@@ -22,7 +22,7 @@ export function expressionFromPrompt(prompt) {
 }
 export function calculate(s) {
   if (!s || s.length>180) throw Error('Enter a shorter expression.');
-  const tokens = s.replace(/\s+/g,'').match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%^]|./g) ?? [];
+  const tokens = s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%^]|[^\s]/g) ?? [];
   let i=0;
   const precedence = {'+':1,'-':1,'*':2,'/':2,'%':2,'^':4};
   function expr(min) {
@@ -61,6 +61,7 @@ export function quickReply(text){
     return msg.startsWith('yo')?'Yo! What can I help with?':'Hey! What can I help with?';
   }
   if(/^(?:who are you|what(?:'s| is) your name|are you don)$/.test(msg))return 'I’m Don. I can help with quick math, short drafts, and reading files.';
+  if(/^(?:(?:are you )?ready|are you ready to (?:do|solve) the problem)$/.test(msg))return 'Ready. Send me the problem.';
   if(/^(?:thanks|thank you|thx)(?:[,\s]+don)?$/.test(msg))return 'Anytime!';
   return null;
 }

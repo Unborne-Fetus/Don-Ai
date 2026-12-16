@@ -1,4 +1,5 @@
-import {classify,calculate,expressionFromPrompt,snippets,quickReply} from './core.mjs?v=4';
+import {classify,calculate,expressionFromPrompt,snippets,quickReply} from './core.mjs?v=5';
+import {equationAnswer} from './equations.mjs';
 import {readAttachment} from './files.mjs';
 import {readSession,saveSession} from './session.mjs';
 const $=id=>document.getElementById(id);
@@ -7,6 +8,16 @@ let pending=[], sources=[], history=[], worker, current, id=0, preparing=false;
 let saved=[], recovery=null, requestedStorage=false, storage;
 try{storage=window.sessionStorage;}catch{}
 const restored=readSession(storage);
+let started=restored.started??0;
+const viewport=window.visualViewport;
+function sizeView(){
+  if(viewport&&(Math.abs(viewport.scale-1)<.01))document.documentElement.style.setProperty('--scope-height',Math.round(viewport.height)+'px');
+}
+viewport?.addEventListener('resize',sizeView,{passive:true});sizeView();
+function resizeComposer(){
+  prompt.style.height='auto';prompt.style.height=Math.min(116,Math.max(37,prompt.scrollHeight))+'px';
+}
+prompt.addEventListener('input',resizeComposer);
 const phone=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/MacIntel/.test(navigator.platform)&&navigator.maxTouchPoints>1)||matchMedia('(pointer:coarse) and (max-width: 800px)').matches;
 let compact=phone||restored.compact||['starting','writing'].includes(restored.inflight?.phase);
 const status=(text,percent=null)=>{
@@ -17,7 +28,8 @@ const status=(text,percent=null)=>{
 };
 function persist(){
   saveSession(storage,{entries:saved.slice(-40),history,
-    draft:sources.length||pending.length?'':prompt.value.slice(0,4000),inflight:recovery,compact});
+    draft:sources.length||pending.length?'':prompt.value.slice(0,4000),inflight:recovery,compact,started});
+  resizeComposer();
 }
 function keep(author,text,note=''){
   saved.push([author,text.slice(0,6000),note]);saved=saved.slice(-40);persist();
@@ -47,6 +59,14 @@ function controls(){
 }
 function entry(author,text='',note='',scroll=true){
   $('welcome').hidden=true;
+  if(!started)started=Date.now();
+  const date=$('thread-date');
+  if(date.hidden){
+    const time=new Date(started);
+    const label=time.toDateString()===new Date().toDateString()?'Today':time.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    date.textContent=label+' '+time.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    date.hidden=false;
+  }
   const article=document.createElement('article');
   article.className='entry '+(author==='You'?'user':'answer');
   const heading=document.createElement('strong');heading.textContent=author;
@@ -89,7 +109,7 @@ prompt.addEventListener('paste',e=>{
 });
 form.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();});
 form.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();add(e.dataTransfer.files);}});
-document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.example;prompt.focus();}));
+document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.example;resizeComposer();prompt.focus();}));
 prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();form.requestSubmit();}});
 function finish(d){
   if(!current||d.id!==current.id)return;
@@ -134,7 +154,7 @@ function stop(clearText=false){
 }
 $('stop').addEventListener('click',()=>stop());
 $('clear').addEventListener('click',()=>{
-  stop(true);pending=[];sources=[];history=[];saved=[];recovery=null;prompt.value='';chat.replaceChildren();$('welcome').hidden=false;status('');$('lite').hidden=true;list();persist();prompt.focus();
+  stop(true);pending=[];sources=[];history=[];saved=[];recovery=null;started=0;prompt.value='';chat.replaceChildren();$('welcome').hidden=false;$('thread-date').hidden=true;status('');$('lite').hidden=true;list();persist();prompt.focus();
 });
 form.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -147,17 +167,18 @@ form.addEventListener('submit',async e=>{
     entry('You',question);
     entry('Don',quick);
     prompt.value='';status('');
-    if(!sources.length){remember(question,quick);keep('You',question);keep('Don',quick);}
+    if(!sources.length){keep('You',question);keep('Don',quick);}
     persist();
     return;
   }
   const names=pending.map(a=>a.name);
-  const parsed=expressionFromPrompt(question);
-  if(parsed){
+  const equation=equationAnswer(question);
+  const parsed=equation===null?expressionFromPrompt(question):null;
+  if(equation!==null||parsed){
     const privateTurn=Boolean(pending.length||sources.length);
     entry('You',question);if(!privateTurn)keep('You',question);
     try {
-      const answer=String(calculate(parsed));
+      const answer=equation??String(calculate(parsed));
       entry('Don',answer,'Checked by the local calculator.');
       if(!privateTurn){remember(question,answer);keep('Don',answer,'Checked by the local calculator.');}
     } catch(err){entry('Don',err.message,'Local calculator');if(!privateTurn)keep('Don',err.message,'Local calculator');}
@@ -210,3 +231,4 @@ if(restored.inflight){
 }
 if(compact)$('device').textContent='Phone-size model';
 recovery=null;persist();
+if(saved.length)$('conversation').scrollTop=$('conversation').scrollHeight;

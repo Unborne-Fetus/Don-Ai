@@ -2,27 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101715">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Don AI: a small browser-local chat for writing, math, and reading files.">
 <title>Don AI</title>
-<link rel="stylesheet" href="./style.css?v=3">
-<script type="module" src="./app.mjs?v=4"></script>
+<link rel="stylesheet" href="./style.css?v=5">
+<script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body>
-<header><div class="brand"><span class="avatar" aria-hidden="true">D</span><div>Don<small id="device">On-device chat</small></div></div><button id="clear" type="button">New chat</button></header>
-<main>
+<header>
+  <div class="topbar">
+    <button id="clear" type="button" title="New chat" aria-label="New chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M10 14l.6-3L18 3.7l2.3 2.3-7.4 7.4-2.9.6Z"/></svg>
+      <span>New</span><span class="sr"> chat</span>
+    </button>
+    <details class="contact">
+      <summary aria-label="Don, chat information">
+        <span class="avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="8"/><ellipse cx="24" cy="44" rx="19" ry="15"/></svg></span>
+        <span class="contact-name">Don <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg></span>
+      </summary>
+      <div class="contact-card">
+        <strong id="device">On-device chat</strong>
+        <p>Your messages and files are processed on this device. Attach files under 20 MB each.</p>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="conversation">
   <section id="welcome" aria-label="Start a chat">
-    <p class="date-label">New conversation</p>
+    <p class="date-label">New Conversation</p>
     <div class="intro entry answer"><strong>Don</strong><p>Hey, I’m Don. Send me a math problem, something to write, or a file to read.</p></div>
-    <div class="examples"><button type="button" data-example="Calculate (18 + 6) / 4">Try a calculation</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Draft a paragraph</button></div>
+    <div class="examples"><button type="button" data-example="2x + 3 = 11">Try a math problem</button><button type="button" data-example="Write a short paragraph explaining why the sky looks blue.">Draft a paragraph</button></div>
   </section>
+  <p id="thread-date" class="date-label" hidden></p>
   <section id="chat" role="log" aria-label="Conversation" aria-live="polite"></section>
 </main>
-<div class="dock"><form id="form">
-  <label for="prompt" class="sr">Message</label><textarea id="prompt" placeholder="Message Don" rows="2" maxlength="4000"></textarea>
-  <div id="attachments" aria-live="polite"></div>
-  <div class="actions"><label class="attach" for="files"><span aria-hidden="true">+</span> Attach files</label><input id="files" type="file" class="sr" multiple accept=".txt,.md,.csv,.tsv,.json,.log,.xml,.html,.css,.js,.mjs,.py,.c,.cpp,.h,.java,.yaml,.yml,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp,.gif"><button id="lite" type="button" hidden>Use smaller model</button><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit">Send</button></div>
-  <p id="status" role="status"></p><progress id="progress" max="100" aria-label="Model download progress" hidden></progress>
-</form><p class="privacy">Files stay on this device · Under 20 MB each</p></div>
-</body></html>
+<div class="dock">
+  <form id="form">
+    <div class="tray">
+      <div id="attachments" aria-live="polite"></div>
+      <p id="status" role="status"></p><progress id="progress" max="100" aria-label="Model download progress" hidden></progress>
+      <button id="lite" type="button" hidden>Use smaller model</button>
+    </div>
+    <div class="compose">
+      <label class="attach" title="Attach files (under 20 MB each)" for="files"><span aria-hidden="true">+</span><span class="sr">Attach files</span></label>
+      <input id="files" type="file" class="sr" multiple accept=".txt,.md,.csv,.tsv,.json,.log,.xml,.html,.css,.js,.mjs,.py,.c,.cpp,.h,.java,.yaml,.yml,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp,.gif">
+      <div class="pill">
+        <label for="prompt" class="sr">Message</label><textarea id="prompt" placeholder="Text Message" rows="1" maxlength="4000"></textarea>
+        <button id="stop" type="button" title="Stop reply" aria-label="Stop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg></button>
+        <button id="send" type="submit" title="Send message" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg></button>
+      </div>
+    </div>
+  </form>
+</div>
+</body>
+</html>
