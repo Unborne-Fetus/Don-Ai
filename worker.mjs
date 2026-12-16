@@ -10,10 +10,10 @@ async function load() {
   const {pipeline,env,TextStreamer,InterruptableStoppingCriteria} = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
   env.allowLocalModels=false;
   env.backends.onnx.wasm.numThreads=1;
-  const make=device=>pipeline('text-generation','onnx-community/Qwen2.5-1.5B-Instruct',{dtype:'q4',device,progress_callback:report});
+  const make=(device,dtype='q4')=>pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype,device,progress_callback:report});
   let generator;
   if(navigator.gpu) {
-    try {generator=await make('webgpu');} catch {
+    try { const adapter=await navigator.gpu.requestAdapter(); if(adapter)generator=await make('webgpu',adapter.features.has('shader-f16')?'q4f16':'q4'); } catch {
       postMessage({id:active.id,status:'GPU unavailable; using the slower CPU mode…'});
     }
   }
