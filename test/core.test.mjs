@@ -24,9 +24,9 @@ test('relevant excerpts survive from late in a long document',()=>{
 });
 
 test('quick greetings and identity replies do not intercept real questions',()=>{
-  assert.equal(quickReply(' Yo! '),'Yo! What can I help with?');
-  assert.equal(quickReply('HEY, DON'),'Hey! What can I help with?');
+  assert.equal(quickReply(' Yo! '),'Yo! What’s up?');
+  assert.equal(quickReply('HEY, DON'),'Hey! What’s up?');
   assert.match(quickReply("What's your name?"),/I’m Don/);
-  assert.equal(quickReply('thanks don.'),'Anytime!');
+  assert.equal(quickReply('thanks don.'),'Of course!');
   for(const prompt of ['yo write a paragraph','who are you talking about?','hi 7*5','show me yo'])assert.equal(quickReply(prompt),null);
 });

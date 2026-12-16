@@ -58,10 +58,10 @@ export function snippets(attachments, question, budget=7500) {
 export function quickReply(text){
   const msg=text.toLowerCase().trim().replace(/[.!?,]+$/,'').trim().replace(/\s+/g,' ');
   if(/^(?:yo|hey|hi|hello|hiya|howdy)(?:[,\s]+don(?: ai)?)?$/.test(msg)){
-    return msg.startsWith('yo')?'Yo! What can I help with?':'Hey! What can I help with?';
+    return msg.startsWith('yo')?'Yo! What’s up?':'Hey! What’s up?';
   }
   if(/^(?:who are you|what(?:'s| is) your name|are you don)$/.test(msg))return 'I’m Don. I can help with quick math, short drafts, and reading files.';
-  if(/^(?:(?:are you )?ready|are you ready to (?:do|solve) the problem)$/.test(msg))return 'Ready. Send me the problem.';
-  if(/^(?:thanks|thank you|thx)(?:[,\s]+don)?$/.test(msg))return 'Anytime!';
+  if(/^(?:(?:are you )?ready|are you ready to (?:do|solve) the problem)$/.test(msg))return 'Yep. Send it over.';
+  if(/^(?:thanks|thank you|thx)(?:[,\s]+don)?$/.test(msg))return 'Of course!';
   return null;
 }
