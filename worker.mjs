@@ -44,7 +44,9 @@ self.onmessage=async ({data})=>{
     state('writing','Don is typing…');
     const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:token=>send({token})});
     const results=await generator(data.messages,{
-      max_new_tokens:data.compact?144:192,do_sample:false,return_full_text:false,
+      max_new_tokens:data.compact?112:192,return_full_text:false,
+      repetition_penalty:1.14,no_repeat_ngram_size:4,
+      ...(data.compact?{do_sample:true,temperature:0.62,top_p:0.91}:{do_sample:false}),
       stopping_criteria:new InterruptableStoppingCriteria(),streamer,
     });
     send({done:true,text:results[0].generated_text});
