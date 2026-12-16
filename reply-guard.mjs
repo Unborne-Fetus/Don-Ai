@@ -19,9 +19,23 @@ export function compactContext(prompt,history) {
   return pair.length===2&&pair[0].role==='user'&&pair[1].role==='assistant'?pair:[];
 }
 
+export function corruptOutput(prompt,text){
+  const replacements=(text.match(/\ufffd/g)??[]).length;
+  if(replacements>=2||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(text))return true;
+  const english=/\b(?:write|explain|rewrite|what|why|how|paragraph|calculate|draft|thanking|sentence)\b/i.test(prompt);
+  const language=/\b(?:translat\w*|bilingual|multilingual|Japanese|Chinese|Korean|Arabic|Russian|Greek|Hebrew|Hindi|Thai|Ukrainian)\b/i.test(prompt);
+  if(english&&!language){
+    const letters=text.match(/\p{L}/gu)??[];
+    const unusual=letters.filter(c=>!/\p{Script=Latin}/u.test(c)).length;
+    if(unusual>=6&&unusual/letters.length>=0.09)return true;
+    if(replacements&&unusual>=3)return true;
+  }
+  return false;
+}
+
 export function screenReply(prompt,answer,topic,formal=false) {
   const s=answer.trim();
-  if(!s)return null;
+  if(!s||corruptOutput(prompt,s))return null;
   if(formal&&/^(?:I\b|we\b|(?:dear|hi|hello)\b|sure[!,])|\bas an ai\b/i.test(s))return null;
   if(topic&&/^no thanks\b|^as an ai\b/i.test(s))return null;
   if(topic&&/^[a-z]{4,20}$/i.test(topic)){

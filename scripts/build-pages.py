@@ -81,12 +81,21 @@ def stage_shell(output):
     if not match:
         raise ValueError('Expected a single standalone chat entry in index.html')
     app=(output/match[2]).read_text()
+    version=match[2].removeprefix('chat-').removesuffix('.mjs')
+    hosted_app=f'chat-hosted-{version}.mjs'
+    hosted_worker=f'worker-hosted-{version}.mjs'
     app,count=re.subn(r"new URL\('\./worker(?:-[a-z0-9]+)?\.mjs(?:\?[^']*)?',import\.meta\.url\)",
-                      "new URL('./worker-hosted.mjs',import.meta.url)",app)
+                      f"new URL('./{hosted_worker}',import.meta.url)",app)
     if count!=1:
         raise ValueError('Could not select the hosted worker in the app entry')
-    (output/'chat-hosted.mjs').write_text(app)
-    (output/'index.html').write_text(html[:match.start(2)]+'chat-hosted.mjs'+html[match.end(2):])
+    (output/hosted_app).write_text(app)
+    shutil.copyfile(ROOT/'worker-hosted.mjs',output/hosted_worker)
+    (output/'index.html').write_text(html[:match.start(2)]+hosted_app+html[match.end(2):])
+    # Cached earlier HTML/entry modules still lead to the same-site runtime.
+    for entry in (*output.glob('chat-v*.mjs'),output/'chat-hosted.mjs',output/'app.mjs'):
+        entry.write_text(f"import './{hosted_app}';\n")
+    for entry in (*output.glob('worker-v*.mjs'),output/'worker.mjs'):
+        entry.write_text(f"import './{hosted_worker}';\n")
     shutil.copyfile(ROOT/'scripts/model-notices.txt',output/'model-notices.txt')
     shutil.copyfile(ROOT/'scripts/Apache-2.0.txt',output/'Apache-2.0.txt')
 

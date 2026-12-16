@@ -6,6 +6,31 @@ const notes={
     'Shorter visible wavelengths, including blue, scatter more strongly than longer wavelengths such as red.',
     'This process, called Rayleigh scattering, sends blue light toward observers from many directions.'
   ],
+  bridge:[
+    'A bridge transfers the weight of the deck and the traffic on it to supports such as piers or abutments.',
+    'Beams resist bending, arches carry much of their load through compression, and suspension cables carry load in tension.',
+    'The supports pass these forces into the foundations and ultimately into the ground.'
+  ],
+  rust:[
+    'Rust forms when iron reacts with oxygen in the presence of water.',
+    'The reaction produces iron oxides and related compounds that can weaken an exposed iron or steel surface over time.',
+    'Salt can accelerate this process, while dry conditions or protective coatings can slow it.'
+  ],
+  'autumn leaves':[
+    'Many deciduous trees stop replacing chlorophyll as days shorten and temperatures change in autumn.',
+    'As the green chlorophyll breaks down, yellow and orange pigments that were already present become easier to see.',
+    'Some species also produce red pigments, so the resulting colors vary with the tree and its growing conditions.'
+  ],
+  seasons:[
+    'Earth experiences seasons because its axis is tilted relative to its orbit around the Sun.',
+    'When a hemisphere tilts toward the Sun, it receives more direct sunlight and has longer days.',
+    'That hemisphere experiences summer while the opposite hemisphere experiences winter.'
+  ],
+  evaporation:[
+    'Evaporation occurs when molecules at the surface of a liquid escape into the surrounding gas.',
+    'The rate depends on conditions such as temperature, humidity, air movement, and exposed surface area.',
+    'Water evaporation transfers moisture from land and oceans into the atmosphere.'
+  ],
   pizza:[
     'Pizza is a baked flatbread topped with ingredients that can include sauce, cheese, vegetables, or meat.',
     'Its crust may be thin and crisp, soft and airy, or thick enough to support a substantial layer of toppings.',
@@ -82,7 +107,7 @@ const notes={
     'Bicycles are used for transportation, recreation, and sport.'
   ],
 };
-const aliases={dinosaurs:'dinosaur',volcanoes:'volcano',penguins:'penguin',octopuses:'octopus',robots:'robot'};
+const aliases={bridges:'bridge',rusting:'rust',leaves:'autumn leaves',dinosaurs:'dinosaur',volcanoes:'volcano',penguins:'penguin',octopuses:'octopus',robots:'robot'};
 
 export function groundedParagraph(writing,formal) {
   if(!formal||writing?.format!=='paragraph'||writing?.length==='long')return null;
@@ -93,8 +118,16 @@ export function groundedParagraph(writing,formal) {
 
 export function explanationIntent(prompt) {
   const t=prompt.trim().toLowerCase().replace(/\s+/g,' ').replace(/[?.!]+$/,'');
-  const direct=/^(?:why (?:is|does) the sky (?:look |appear )?blue|what makes the sky (?:look |appear )?blue|explain why the sky (?:is|looks|appears) blue)$/;
-  const draft=/^(?:write|right|wright|rite|draft)(?: me)? (?:a|one) (short |brief )?paragraph (?:about |explaining )why the sky (?:is|looks|appears) blue$/;
-  if(direct.test(t)||draft.test(t))return {prompt:'Write a short paragraph explaining why the daytime sky looks blue.',topic:'blue sky',format:'paragraph'};
-  return null;
+  const lead=/^(?:write|right|wright|rite|draft)(?: me)? (?:a|one) (?:(?:short|brief) )?paragraph (?:about |explaining )/;
+  const request=t.replace(lead,'').replace(/^explain\s+/,'');
+  const cases=[
+    ['blue sky',/^(?:why (?:is|does) the sky (?:look |appear )?blue|why the sky (?:is|looks|appears) blue|what makes the sky (?:look |appear )?blue)$/],
+    ['bridge',/^(?:how (?:do bridges|does a bridge) carry (?:loads|weight)|how bridges carry (?:loads|weight))$/],
+    ['rust',/^(?:why (?:does )?(?:iron|metal|steel|metals) rust|how (?:does )?rust form)$/],
+    ['autumn leaves',/^(?:why (?:do )?leaves change colou?r (?:in )?(?:the )?(?:fall|autumn)|how leaves change colou?r in autumn)$/],
+    ['seasons',/^(?:why (?:does earth|do we|earth) have seasons|what causes (?:the )?seasons|how (?:do )?seasons work)$/],
+    ['evaporation',/^(?:how (?:does )?evaporation work|why (?:does )?water evaporate|what is evaporation)$/],
+  ];
+  const found=cases.find(([,pattern])=>pattern.test(request));
+  return found?{prompt:'Write a short formal paragraph: '+request+'.',topic:found[0],format:'paragraph'}:null;
 }

@@ -9,8 +9,6 @@ async function load(compact){
   let cache;
   try{cache=await globalThis.caches?.open(CACHE_NAME);}catch{}
   if(!cache)throw Error('Model storage is unavailable. Open Don in a regular browser tab, not private browsing.');
-  let adapter=null;
-  if(!compact&&navigator.gpu){try{adapter=await navigator.gpu.requestAdapter();}catch{}}
   const {pipeline,env,TextStreamer,InterruptableStoppingCriteria}=await import(new URL('./runtime/transformers.min.js',SITE).href);
   env.allowLocalModels=true;
   env.allowRemoteModels=false;
@@ -33,14 +31,11 @@ async function load(compact){
   }});
   env.useCustomCache=true;
   env.customCache=weightAlias(weights.path,weights.open,cache,SITE);
-  const make=(device)=>pipeline('text-generation',profile.model,{dtype,device,local_files_only:true});
-  let generator;
-  if(adapter){
-    try{generator=await make('webgpu');}catch{
-      state('starting','Graphics unavailable. Starting the same saved model on CPU…');
-    }
-  }
-  if(!generator)generator=await make('wasm');
+  // Use the same tested numeric backend on every browser. Some desktop
+  // graphics drivers returned corrupted output without throwing an error.
+  const generator=await pipeline('text-generation',profile.model,{
+    dtype,device:'wasm',local_files_only:true,
+  });
   return {generator,TextStreamer,InterruptableStoppingCriteria};
 }
 self.onmessage=async ({data})=>{
