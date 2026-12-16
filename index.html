@@ -8,15 +8,16 @@
 <title>Don AI</title>
 <link rel="icon" type="image/png" href="./don-portrait.png">
 <link rel="apple-touch-icon" href="./don-portrait.png">
-<link rel="stylesheet" href="./ui-v16.css">
-<script type="module" src="./chat-v16.mjs"></script>
+<link rel="stylesheet" href="./ui-v17.css">
+<script type="module" src="./chat-v17.mjs"></script>
 </head>
 <body>
 <header>
   <div class="topbar">
+    <button id="chats-open" class="persona-toggle" type="button" aria-haspopup="dialog" aria-label="Open chats">‹ Chats</button>
     <button id="clear" type="button" title="New chat" aria-label="New chat">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M10 14l.6-3L18 3.7l2.3 2.3-7.4 7.4-2.9.6Z"/></svg>
-      <span>New</span><span class="sr"> chat</span>
+      <span class="sr">New chat</span>
     </button>
     <details class="contact">
       <summary id="persona-card" aria-label="Don, chat information">
@@ -30,7 +31,7 @@
         <p>Your messages and files are processed on this device. Attach files under 20 MB each.</p>
       </div>
     </details>
-    <div class="top-actions"><button id="math-open" type="button" aria-haspopup="dialog">Math</button><a id="persona-switch" class="persona-toggle" href="?mode=mike">Mike</a></div>
+    <div class="top-actions"><button id="math-open" type="button" aria-haspopup="dialog">Math</button></div>
   </div>
 </header>
 <main id="conversation">
@@ -61,6 +62,23 @@
     </div>
   </form>
 </div>
+<dialog id="chats-dialog" aria-labelledby="chats-title">
+  <div class="contacts-panel">
+    <div class="contacts-head"><h2 id="chats-title">Chats</h2><button id="chats-close" type="button">Done</button></div>
+    <div class="chat-contacts">
+      <a class="chat-contact" id="chat-with-don" href="./" aria-label="Open Don chat">
+        <img src="./don-portrait.png" width="54" height="54" alt="">
+        <span class="chat-contact-detail"><strong>Don</strong><span class="chat-contact-preview" id="preview-don">Everyday chat, writing, math, and pixel art</span></span>
+        <span class="chat-contact-mark" aria-hidden="true"></span>
+      </a>
+      <a class="chat-contact" id="chat-with-mike" href="?mode=mike" aria-label="Open Mike chat">
+        <img src="./mike-portrait.png" width="54" height="54" alt="">
+        <span class="chat-contact-detail"><strong>Mike</strong><span class="chat-contact-preview" id="preview-mike">Formal coding help</span></span>
+        <span class="chat-contact-mark" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+</dialog>
 <dialog id="math-dialog" aria-labelledby="math-title">
   <div class="math-shell">
     <div class="math-head"><div><h2 id="math-title">Graphing calculator</h2><p>Roots, functions, and word problems all run on this device.</p></div><button id="math-close" type="button">Done</button></div>
