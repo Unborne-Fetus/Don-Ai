@@ -1,4 +1,4 @@
-import {classify,calculate,expressionFromPrompt,snippets} from './core.mjs';
+import {classify,calculate,expressionFromPrompt,snippets,quickReply} from './core.mjs?v=4';
 import {readAttachment} from './files.mjs';
 import {readSession,saveSession} from './session.mjs';
 const $=id=>document.getElementById(id);
@@ -142,6 +142,15 @@ form.addEventListener('submit',async e=>{
   let question=prompt.value.trim();
   if(!question&&!pending.length)return;
   if(!question)question='Summarize what is in the attached files.';
+  const quick=pending.length?null:quickReply(question);
+  if(quick){
+    entry('You',question);
+    entry('Don',quick);
+    prompt.value='';status('');
+    if(!sources.length){remember(question,quick);keep('You',question);keep('Don',quick);}
+    persist();
+    return;
+  }
   const names=pending.map(a=>a.name);
   const parsed=expressionFromPrompt(question);
   if(parsed){

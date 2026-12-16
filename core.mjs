@@ -54,3 +54,13 @@ export function snippets(attachments, question, budget=7500) {
     return {name:a.name, kind:a.kind, partial, excerpt:selected.map(x=>x.x).join('\n[section]\n').slice(0,cap)};
   });
 }
+
+export function quickReply(text){
+  const msg=text.toLowerCase().trim().replace(/[.!?,]+$/,'').trim().replace(/\s+/g,' ');
+  if(/^(?:yo|hey|hi|hello|hiya|howdy)(?:[,\s]+don(?: ai)?)?$/.test(msg)){
+    return msg.startsWith('yo')?'Yo! What can I help with?':'Hey! What can I help with?';
+  }
+  if(/^(?:who are you|what(?:'s| is) your name|are you don)$/.test(msg))return 'I’m Don. I can help with quick math, short drafts, and reading files.';
+  if(/^(?:thanks|thank you|thx)(?:[,\s]+don)?$/.test(msg))return 'Anytime!';
+  return null;
+}
