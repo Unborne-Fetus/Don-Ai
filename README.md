@@ -8,6 +8,12 @@ Use the [GitHub Pages site](https://unborne-fetus.github.io/Don-Ai/), or follow 
 
 The model runs on the device. No API key or model server is used. Text-only chat survives reload in the same tab; attachment contents and attachment-related turns are not saved. New chat clears the transcript, not the cached model.
 
+## Optional laptop models
+
+Open the assistant’s name and select **Use 1.5B** for Don or **Use Coder 1.5B** for Mike. The next request requiring generation downloads [Qwen2.5 Instruct](https://huggingface.co/onnx-community/Qwen2.5-1.5B-Instruct) (1.58 GB) or [Qwen2.5 Coder Instruct](https://huggingface.co/onnx-community/Qwen2.5-Coder-1.5B-Instruct) (1.80 GB) from Hugging Face. Both use Apache 2.0 licensed weights. The browser sends model file requests only. Inference runs locally on the CPU. Cache reuse depends on browser storage and policy.
+
+Keep 0.5B on 4 GB laptops. Try 1.5B on 8 GB or more with other tabs closed. Switching profiles releases the previous worker. A reported 1.5B failure retries once with the same-site 0.5B model. If the tab crashes, reopen it and select 0.5B if necessary. A separate tab can consume additional memory.
+
 ## Attachments
 
 Attach up to three files, each strictly smaller than 20,000,000 bytes. Supports plain text, Markdown, CSV/TSV, JSON, common source files, text-layer PDF, DOCX body text, and screenshots (PNG/JPEG/WebP/BMP/GIF). Screenshot reading uses English OCR; it does not understand diagrams or photo content. For a scanned PDF, attach screenshots of the relevant pages. File byte size is distinct from model context; Don selects relevant excerpts from longer files and labels partial extracts. Files are not executed.

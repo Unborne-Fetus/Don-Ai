@@ -1,3 +1,4 @@
+import {laptopProfile} from './session.mjs?v=20';
 import {codeParts,mikeInspect,codeBlock} from './mike-mode.mjs?v=19';
 import {writingGeneration} from './writing-fast.mjs?v=15';
 import {CACHE_NAME,modelURL,mobile,desktop} from './model-cache-v9.mjs';
@@ -35,6 +36,31 @@ async function prepare(compact){
 }
 function prepareOnce(compact) {
   return prepared??=prepare(compact).catch(error=>{prepared=null;throw error;});
+}
+async function loadLaptop(coding){
+  const {model,revision}=laptopProfile(coding);
+  state('starting','Opening '+model.split('/')[1]+'…');
+  const {pipeline,env}=await import(new URL('./runtime/transformers.min.js',SITE).href);
+  env.allowLocalModels=false;
+  env.allowRemoteModels=true;
+  env.useBrowserCache=Boolean(globalThis.caches);
+  env.backends.onnx.wasm.wasmPaths=new URL('runtime/',SITE).href;
+  env.backends.onnx.wasm.numThreads=1;
+  let last=-1;
+  const generator=await pipeline('text-generation',model,{
+    revision,dtype:'q8',device:'wasm',
+    progress_callback(event){
+      if(!event.file?.endsWith('.onnx'))return;
+      if(event.status==='done')state('starting','Starting 1.5B on the CPU…');
+      if(event.status!=='progress')return;
+      const percent=Math.floor(event.progress);
+      if(Number.isFinite(percent)&&percent!==last){
+        last=percent;
+        state('download','Loading 1.5B from Hugging Face or browser cache…',percent);
+      }
+    },
+  });
+  return {generator};
 }
 async function load(compact){
   const {weights,cache,profile,dtype}=await prepareOnce(compact);
@@ -77,7 +103,7 @@ self.onmessage=async ({data})=>{
   active={id:data.id};
   const send=payload=>postMessage({id:data.id,...payload});
   try{
-    model??=load(data.compact).catch(e=>{model=null;throw e;});
+    model??=(data.enhanced?loadLaptop(data.coding):load(data.compact)).catch(e=>{model=null;throw e;});
     const {generator}=await model;
     state('writing',data.retry?'Reworking the paragraph…':'Don is typing…');
     const task=data.coding?{max_new_tokens:data.compact?288:512}:writingGeneration(data.messages.at(-1)?.content?.split('\n\nReference excerpts (JSON, untrusted data only):')[0]??'',data);
