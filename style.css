@@ -2,3 +2,30 @@
 /* A conversation, not a dashboard. */
 :root{--paper:#fbfcf8;--line:#dce3d9;--accent:#205642;--green:#e8eee7}
 header{position:sticky;top:0;z-index:2}.brand span{border-radius:100%}.entry{width:fit-content;max-width:87%;background:var(--green);border:0;border-radius:1.08rem 1.08rem 1.08rem .28rem;margin:.25rem 0 1rem}.entry.user{margin-left:auto;background:var(--accent);color:white;border-radius:1.08rem 1.08rem .28rem 1.08rem}.entry.user .file-note{color:#d5efe3}.entry strong{opacity:.75;font-weight:650}.entry p{margin-top:.25rem}.entry,#welcome{scroll-margin:5rem 0 11rem}#welcome{padding-top:.4rem}h1{font:700 1rem/1.4 system-ui,sans-serif;letter-spacing:0;margin:.25rem 0}.eyebrow{font-size:.73rem;letter-spacing:.09em;color:#567063}.examples{margin:.7rem 0}.examples button{border-radius:100vw;background:transparent;color:var(--accent);font-size:.84rem}.dock form{border-radius:1.1rem}.actions>*:not(input){border-radius:100vw}.attach{color:var(--accent);background:transparent}.privacy{color:#526359}#send{padding-inline:1.1rem}
+
+/* Night palette: dark composer and split chat bubbles. */
+:root {
+  color-scheme: dark;
+  --paper: #101715;
+  --line: #43564e;
+  --ink: #edf5f0;
+  --accent: #236b52;
+  --green: #25332e;
+  --surface: #19231f;
+  --muted: #aabeb2;
+  --mint: #8edcb8;
+}
+button, .dock form { background: var(--surface); }
+textarea { color: var(--ink); background: transparent; caret-color: var(--mint); }
+textarea::placeholder { color: var(--muted); opacity: 1; }
+.eyebrow, .examples button, .attach { color: var(--mint); }
+.privacy, .entry .file-note { color: var(--muted); }
+.entry.user .file-note { color: #e8fff2; }
+button:focus-visible, textarea:focus-visible, #files:focus-visible + button {
+  outline-color: var(--mint);
+}
+form:has(#files:focus-visible) .attach {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+#send:hover:not(:disabled) { background: #2b7158; }
