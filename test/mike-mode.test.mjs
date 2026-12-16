@@ -9,6 +9,8 @@ test('Mike has separate storage and a formal coding prompt',()=>{
  assert.equal(mike.getItem('chat'),'Mike chat');assert.equal(don.getItem('chat'),'Don chat');
  assert.match(MIKE_VOICE.instruction,/strictly formal software engineering assistant/);
  assert.match(mikeQuickReply('yo'),/^Hello\. Please provide the code/);
+ assert.equal(mikeQuickReply("I'm still playing games"),'Please stop playing games. Return to the task at hand.');
+ assert.equal(mikeQuickReply('Write a game in JavaScript'),null);
 });
 test('JSON inspection preserves literals, duplicate keys and large integers while formatting',async()=>{
  const line='{"id":9007199254740993,"id":2,"markup":"<img src=x onerror=alert(1)>"}';

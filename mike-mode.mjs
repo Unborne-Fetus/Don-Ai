@@ -11,6 +11,8 @@ export function mikeQuickReply(question){
   const s=question.toLowerCase().trim().replace(/[.?!,]+$/,'');
   if(/^(?:hi|hello|hey|yo)(?:[,\s]+mike)?$/.test(s))return 'Hello. Please provide the code, error message, or technical question you would like me to review.';
   if(/^(?:who are you|what(?: is|'s) your name|are you mike)$/.test(s))return 'I am Mike, the coding mode. I can draft and explain code, check JavaScript syntax, and validate JSON without executing it.';
+  if(/^(?:i(?: am|'m) (?:just |still )?(?:playing (?:video )?games|gaming|procrastinating)|what would you tell me if i(?: am|'m) playing (?:video )?games|tell me to stop playing (?:video )?games)$/.test(s))
+    return 'Please stop playing games. Return to the task at hand.';
   if(/^(?:thanks|thank you|thx)(?:[,\s]+mike)?$/.test(s))return 'You are welcome.';
   if(/^(?:(?:are you )?ready|are you ready to (?:do|solve) the problem)$/.test(s))return 'Please provide the problem, including any inputs, expected output, and constraints.';
   return null;
